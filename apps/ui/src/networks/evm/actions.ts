@@ -1,5 +1,5 @@
 import { getAddress, isAddress } from '@ethersproject/address';
-import { hexZeroPad } from '@ethersproject/bytes';
+import { hexZeroPad, isHexString } from '@ethersproject/bytes';
 import { Contract } from '@ethersproject/contracts';
 import { Provider, Web3Provider } from '@ethersproject/providers';
 import { formatBytes32String } from '@ethersproject/strings';
@@ -145,7 +145,7 @@ export function createActions(
     // ethers also calls this with plain addresses
     signer.provider.resolveName = async nameOrPromise => {
       const name = await nameOrPromise;
-      return isAddress(name) ? getAddress(name) : resolveName(name, 1);
+      return isHexString(name) ? getAddress(name) : resolveName(name, 1);
     };
 
     return signer;
