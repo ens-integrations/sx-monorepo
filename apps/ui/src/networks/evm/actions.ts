@@ -1,4 +1,4 @@
-import { isAddress } from '@ethersproject/address';
+import { getAddress, isAddress } from '@ethersproject/address';
 import { hexZeroPad } from '@ethersproject/bytes';
 import { Contract } from '@ethersproject/contracts';
 import { Provider, Web3Provider } from '@ethersproject/providers';
@@ -14,6 +14,7 @@ import {
 } from '@snapshot-labs/sx';
 import { APE_GAS_CONFIGS } from '@/helpers/constants';
 import { getIsContract as _getIsContract } from '@/helpers/contracts';
+import { resolveName } from '@/helpers/ens';
 import { getSwapLink } from '@/helpers/link';
 import { executionCall, getRelayerInfo, MANA_URL } from '@/helpers/mana';
 import Multicaller from '@/helpers/multicaller';
@@ -141,8 +142,10 @@ export function createActions(
    */
   const getSigner = (web3: Web3Provider) => {
     const signer = web3.getSigner();
-    signer.provider.getResolver = (value: string) => {
-      return getProvider(1).getResolver(value);
+    // ethers also calls this with plain addresses
+    signer.provider.resolveName = async nameOrPromise => {
+      const name = await nameOrPromise;
+      return isAddress(name) ? getAddress(name) : resolveName(name, 1);
     };
 
     return signer;
@@ -936,7 +939,7 @@ export function createActions(
     ) => {
       await verifyNetwork(web3, chainId);
 
-      const signer = web3.getSigner();
+      const signer = getSigner(web3);
 
       const address = await signer.getAddress();
       const isContract = await getIsContract(address, connectorType);
